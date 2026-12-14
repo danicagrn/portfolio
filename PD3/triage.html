@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Technical documentation of Danica Green's Hospital Triage App: Node.js, Express, MySQL, REST API and a queue that ranks patients by severity and waiting time.">
+  <title>Hospital Triage App | Danica Green</title>
+  <!-- Inter is the only font used by the design system -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Marks JavaScript as available so the menu can collapse into a hamburger -->
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="menu.js" defer></script>
+</head>
+<body>
+
+    <!-- Lets keyboard and screen reader users jump past the navigation -->
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <!-- ===== Site header ===== -->
+    <header class="site-header">
+        <h1>Hospital Triage App</h1>
+        <p class="tagline">An emergency room queue for patients and staff</p>
+        <p class="location">Assignment 3 &nbsp;|&nbsp; Node.js, Express and MySQL</p>
+    </header>
+
+    <!-- ===== Main navigation: hamburger menu (same on every page) =====
+         Pages list first, then the sections of the page you are on. menu.js opens and closes it. -->
+    <nav class="site-nav" aria-label="Main navigation">
+        <div class="nav-bar">
+            <a class="nav-brand" href="index.html">Danica Green</a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
+                <span class="nav-toggle__icon" aria-hidden="true"></span>
+                <span class="nav-toggle__label">Menu</span>
+            </button>
+        </div>
+        <div class="nav-menu" id="nav-menu">
+            <p class="nav-menu__heading" id="nav-pages-title">Portfolio pages</p>
+            <ul aria-labelledby="nav-pages-title">
+                <li><a class="site-nav__page" href="index.html">Resume</a></li>
+                <li><a class="site-nav__page" href="yatzy.html">Yatzy Game</a></li>
+                <li><a class="site-nav__page" href="triage.html" aria-current="page">Hospital Triage</a></li>
+            </ul>
+            <p class="nav-menu__heading" id="nav-sections-title">On this page</p>
+            <ul aria-labelledby="nav-sections-title">
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#screenshots">Screenshots</a></li>
+                <li><a href="#key-technologies">Technologies</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#queue-logic">Queue Logic</a></li>
+                <li><a href="#rest-api">REST API</a></li>
+                <li><a href="#design-decisions">Design Decisions</a></li>
+                <li><a href="#challenges">Challenges</a></li>
+                <li><a href="#run-locally">Run Locally</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main id="main-content">
+
+        <!-- ===== Overview ===== -->
+        <section class="section" id="overview" aria-labelledby="overview-title">
+            <h2 id="overview-title">About the Project</h2>
+            <p class="section-intro">
+                An emergency room triage web app that gives staff and patients a smoother experience.
+                Patients check in and follow an approximate wait time that updates by itself.
+                Staff see the full list of patients and manage it. The queue is ordered by two things:
+                the severity of the injury and the time already spent waiting.
+            </p>
+
+            <article class="card card--featured">
+                <span class="badge">Assignment 3</span>
+                <span class="badge badge--green">Full stack</span>
+                <h3>Hospital Triage: from design system to database-backed app</h3>
+                <p>
+                    The app builds on the Hospital Triage design system, the database design and the MySQL API
+                    from the earlier labs. A Node.js and Express server owns the queue: it stores patients in
+                    MySQL, ranks them and works out each wait time every time the data is requested.
+                    The browser pages only display that data and send the user's actions.
+                </p>
+                <ul class="tags" aria-label="Hospital Triage technologies">
+                    <li class="tag">HTML</li>
+                    <li class="tag">CSS</li>
+                    <li class="tag">JavaScript</li>
+                    <li class="tag">Node.js</li>
+                    <li class="tag">Express 5</li>
+                    <li class="tag">MySQL</li>
+                    <li class="tag">mysql2</li>
+                    <li class="tag">dotenv</li>
+                    <li class="tag">REST API</li>
+                    <li class="tag">GitHub</li>
+                </ul>
+            </article>
+
+            <div class="grid spaced">
+                <article class="card">
+                    <h3>Patients can</h3>
+                    <ul>
+                        <li>Check in with their name, email, injury type and pain level.</li>
+                        <li>Sign in with name and unique email to see an approximate wait time.</li>
+                        <li>Watch the wait time update automatically as patients are treated.</li>
+                    </ul>
+                </article>
+                <article class="card">
+                    <h3>Staff can</h3>
+                    <ul>
+                        <li>Sign in and see the full list of patients.</li>
+                        <li>Move a patient's necessary attention up or down.</li>
+                        <li>Start treatment, which assigns a free room, and remove patients who have been seen.</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <!-- ===== Screenshots ===== -->
+        <section class="section" id="screenshots" aria-labelledby="screenshots-title">
+            <h2 id="screenshots-title">Screenshots</h2>
+            <div class="gallery">
+                <figure class="figure">
+                    <img src="images/Home.png" loading="lazy"
+                         alt="Hospital Triage home page with links to patient check-in, the patient wait time page and the staff dashboard.">
+                    <figcaption>Home: the starting point for both patients and staff.</figcaption>
+                </figure>
+                <figure class="figure">
+                    <img src="images/hamburger%20menu.png" loading="lazy"
+                         alt="The hamburger menu opened from the top right corner of a Hospital Triage page, listing the pages of the app.">
+                    <figcaption>Hamburger menu: every page has one for navigation.</figcaption>
+                </figure>
+            </div>
+            <div class="gallery">
+                <figure class="figure">
+                    <img src="images/Patient%20page.png" loading="lazy"
+                         alt="Patient check-in form with fields for name, email, injury type and a pain level from 1 to 10.">
+                    <figcaption>Patient check-in: injury type and pain level are tapped, not typed.</figcaption>
+                </figure>
+                <figure class="figure">
+                    <img src="images/wait%20time%20page.png" loading="lazy"
+                         alt="Patient wait time page showing the approximate wait, the number of patients ahead and the patient's place in line.">
+                    <figcaption>Wait time: the estimate refreshes by itself every 20 seconds.</figcaption>
+                </figure>
+            </div>
+            <div class="gallery">
+                <figure class="figure">
+                    <img src="images/Staff%20page.png" loading="lazy"
+                         alt="Staff dashboard with summary boxes and a ranked table of patients with their necessary attention, queue score and status.">
+                    <figcaption>Staff dashboard: the full ranked list with actions for the selected patient.</figcaption>
+                </figure>
+                <figure class="figure figure--narrow">
+                    <img src="images/Mobile%20hamburger%20menu.png" loading="lazy"
+                         alt="The hamburger menu open on a phone-sized screen.">
+                    <figcaption>Phone: the same menu on a small screen.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <!-- ===== Key technologies ===== -->
+        <section class="section" id="key-technologies" aria-labelledby="key-technologies-title">
+            <h2 id="key-technologies-title">Key technologies used</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <caption>Technologies in the Hospital Triage app and how each one was used</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Technology</th>
+                            <th scope="col">How I used it</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>RDBMS &amp; MySQL</td>
+                            <td>MySQL stores the patients, staff, rooms and triage entries. The server talks to it through the <code>mysql2</code> driver.</td>
+                        </tr>
+                        <tr>
+                            <td>DDL</td>
+                            <td><code>schema.sql</code> drops and recreates the <code>hospital_triage</code> database, creates its 7 tables and adds sample data, so anyone can start from a fresh copy.</td>
+                        </tr>
+                        <tr>
+                            <td>DML</td>
+                            <td>Check-in, ranking, treatment and removal are <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code> and <code>DELETE</code> statements. All of them use placeholders, never string joining.</td>
+                        </tr>
+                        <tr>
+                            <td>Data schema &amp; ERD</td>
+                            <td>The tables and their relationships are planned in an entity-relationship diagram before any code is written (see Architecture).</td>
+                        </tr>
+                        <tr>
+                            <td>Node.js &amp; npm</td>
+                            <td>Runs the server and manages the dependencies (<code>npm install</code>, <code>node server.js</code>).</td>
+                        </tr>
+                        <tr>
+                            <td>Express.js 5</td>
+                            <td>Creates the server, serves the <code>public/</code> pages and defines the RESTful API routes for patients and staff.</td>
+                        </tr>
+                        <tr>
+                            <td>JavaScript</td>
+                            <td>Each page has its own script. The scripts call the API, redraw the tables and messages, and refresh the data on a timer.</td>
+                        </tr>
+                        <tr>
+                            <td>dotenv</td>
+                            <td>Database login, port, staff passcode and queue timing live in a <code>.env</code> file that stays out of GitHub.</td>
+                        </tr>
+                        <tr>
+                            <td>HTML, CSS &amp; hamburger menu</td>
+                            <td>The pages use the Hospital Triage design system. A keyboard-friendly hamburger menu (Esc closes it) sits on every page.</td>
+                        </tr>
+                        <tr>
+                            <td>VS Code &amp; GitHub</td>
+                            <td>VS Code for editing. GitHub for version control, in the <code>emergency_waitlist</code> repository.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== Architecture ===== -->
+        <section class="section" id="architecture" aria-labelledby="architecture-title">
+            <h2 id="architecture-title">Architecture</h2>
+            <div class="grid">
+                <article class="card">
+                    <h3>Browser</h3>
+                    <p>Four pages (home, patient check-in, wait time and staff dashboard) share one stylesheet and one menu script. Patients and staff never link to each other's pages.</p>
+                </article>
+                <article class="card">
+                    <h3>Express server</h3>
+                    <p><code>server.js</code> holds every API route. The ranking and wait time are calculated here each time they are requested, so they stay current.</p>
+                </article>
+                <article class="card">
+                    <h3>MySQL database</h3>
+                    <p>Seven tables created by <code>schema.sql</code>. The <code>Patient</code> table has a unique email, and every attention change is saved in <code>attention_log</code>.</p>
+                </article>
+            </div>
+
+            <!-- Entity-relationship diagram -->
+            <div class="gallery spaced">
+                <figure class="figure">
+                    <img src="images/schema.png" loading="lazy"
+                         alt="Entity-relationship diagram of the hospital_triage database showing its 7 tables and how they relate.">
+                    <figcaption>Entity-relationship diagram of the database.</figcaption>
+                </figure>
+            </div>
+
+            <!-- Project structure shown as preformatted text -->
+<pre><code>emergency_waitlist/
+├── server.js            Express server + all API routes
+├── package.json
+├── schema.sql           creates the database, 7 tables and sample data
+└── public/              everything the browser loads
+    ├── index.html       Home
+    ├── user.html        Patient check-in
+    ├── wait.html        Patient sign-in and wait time
+    ├── admin.html       Staff sign-in and dashboard
+    ├── css/styles.css   design system + hamburger menu
+    └── js/              common.js, menu.js, user.js, wait.js, admin.js</code></pre>
+        </section>
+
+        <!-- ===== How the queue works ===== -->
+        <section class="section" id="queue-logic" aria-labelledby="queue-logic-title">
+            <h2 id="queue-logic-title">How the queue works</h2>
+            <article class="card">
+                <ol class="steps">
+                    <li><span><strong>Severity.</strong> Each patient has a necessary attention level from 1 to 10. It starts equal to the reported pain level, and staff can raise or lower it.</span></li>
+                    <li><span><strong>Time in the queue.</strong> A patient earns +1 point for every 30 minutes waited, up to +5.</span></li>
+                    <li><span><strong>Queue score</strong> is the necessary attention plus the waiting bonus.</span></li>
+                    <li><span><strong>Ranking.</strong> Patients are ranked by score, highest first. Ties go to whoever arrived first.</span></li>
+                    <li><span><strong>Approximate wait.</strong> The server adds up the average treatment time of every waiting patient ranked ahead.</span></li>
+                </ol>
+            </article>
+
+<pre><code>queue score = necessary attention (1-10) + waiting bonus (+1 per 30 min, max +5)</code></pre>
+
+            <div class="table-wrap spaced">
+                <table class="table">
+                    <caption>Average treatment time used for the wait estimate</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Urgency</th>
+                            <th scope="col">Average treatment time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Low</td><td>10 min</td></tr>
+                        <tr><td>Moderate</td><td>15 min</td></tr>
+                        <tr><td>High</td><td>20 min</td></tr>
+                        <tr><td>Critical</td><td>30 min</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="section-intro spaced">
+                The estimate assumes patients are treated one after another, so it is a rough guide only.
+                The minutes per bonus point can be changed with <code>QUEUE_AGING_MINUTES</code> in the <code>.env</code> file.
+            </p>
+        </section>
+
+        <!-- ===== REST API ===== -->
+        <section class="section" id="rest-api" aria-labelledby="rest-api-title">
+            <h2 id="rest-api-title">REST API</h2>
+            <p class="section-intro">
+                Patient routes are open. Staff routes need an <code>Authorization: Bearer &lt;token&gt;</code> header,
+                which the dashboard adds automatically after sign-in.
+            </p>
+            <div class="table-wrap">
+                <table class="table">
+                    <caption>Hospital Triage API endpoints</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Method</th>
+                            <th scope="col">Endpoint</th>
+                            <th scope="col">Who</th>
+                            <th scope="col">Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>GET</td><td><code>/api/injury-types</code></td><td>Anyone</td><td>List the injury types for the check-in form</td></tr>
+                        <tr><td>POST</td><td><code>/api/checkin</code></td><td>Patient</td><td>Create the patient (if new) and a triage entry</td></tr>
+                        <tr><td>POST</td><td><code>/api/signin</code></td><td>Patient</td><td>Name and email give the position and approximate wait</td></tr>
+                        <tr><td>POST</td><td><code>/api/admin/login</code></td><td>Staff</td><td>Username and passcode give a session token</td></tr>
+                        <tr><td>POST</td><td><code>/api/admin/logout</code></td><td>Staff</td><td>End the session</td></tr>
+                        <tr><td>GET</td><td><code>/api/admin/queue</code></td><td>Staff</td><td>The full ranked list of patients</td></tr>
+                        <tr><td>POST</td><td><code>/api/admin/entries/:id/attention</code></td><td>Staff</td><td>Move necessary attention <code>"up"</code> or <code>"down"</code></td></tr>
+                        <tr><td>POST</td><td><code>/api/admin/entries/:id/treat</code></td><td>Staff</td><td>Start treatment and take a free room</td></tr>
+                        <tr><td>POST</td><td><code>/api/admin/entries/:id/remove</code></td><td>Staff</td><td>Remove the patient and free the room</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== Design decisions ===== -->
+        <section class="section" id="design-decisions" aria-labelledby="design-decisions-title">
+            <h2 id="design-decisions-title">Design decisions</h2>
+            <div class="grid">
+                <article class="card">
+                    <h3>Email as patient ID</h3>
+                    <p>Email is unique in the <code>Patient</code> table. A patient signs in with their name and that email.</p>
+                </article>
+                <article class="card">
+                    <h3>Staff sign-in</h3>
+                    <p>A username from the <code>staff</code> table plus one shared passcode from <code>.env</code>. Sessions end after 8 hours.</p>
+                </article>
+                <article class="card">
+                    <h3>Security basics</h3>
+                    <p>SQL uses placeholders to prevent SQL injection. Text is escaped before it is shown, and <code>.env</code> stays out of GitHub.</p>
+                </article>
+                <article class="card">
+                    <h3>Accessibility</h3>
+                    <p>Keyboard-friendly menu (Esc closes it), visible focus rings, labelled form fields, and colour is never the only signal.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ===== Highlights and challenges ===== -->
+        <section class="section" id="challenges" aria-labelledby="challenges-title">
+            <h2 id="challenges-title">Highlights and challenges</h2>
+            <div class="grid">
+                <article class="card">
+                    <h3>Asynchronous operations</h3>
+                    <p>The wait page refreshes every 20 seconds and the staff list every 15 seconds, without a page reload. A patient's estimate shrinks as others are treated.</p>
+                </article>
+                <article class="card">
+                    <h3>Complex data handling</h3>
+                    <p>Ranking by score, breaking ties by arrival time and adding up wait times is done by the server on every request, from the live data in MySQL.</p>
+                </article>
+                <article class="card">
+                    <h3>Server-client interaction</h3>
+                    <p>Express routes keep patient and staff actions apart. Staff routes check a session token, so a patient cannot call them.</p>
+                </article>
+                <article class="card">
+                    <h3>Data integrity</h3>
+                    <p>Starting treatment assigns a free room and removing a patient frees it. Every attention change is saved with the staff member's name.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ===== Run it locally ===== -->
+        <section class="section" id="run-locally" aria-labelledby="run-locally-title">
+            <h2 id="run-locally-title">Run it locally</h2>
+            <article class="card">
+                <ol class="steps">
+                    <li><span>Install Node.js and MySQL Server (with MySQL Workbench).</span></li>
+                    <li><span>Clone the <code>emergency_waitlist</code> repository.</span></li>
+                    <li><span>Run <code>schema.sql</code> in MySQL Workbench. It drops and recreates the <code>hospital_triage</code> database.</span></li>
+                    <li><span>Run <code>npm install</code> in the project folder.</span></li>
+                    <li><span>Create a <code>.env</code> file in the project root (see below).</span></li>
+                    <li><span>Run <code>node server.js</code> and open <code>http://localhost:3000</code>.</span></li>
+                </ol>
+            </article>
+<pre><code>DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=&lt;your MySQL password&gt;
+DB_NAME=hospital_triage
+PORT=3000
+ADMIN_PASSCODE=&lt;shared staff passcode&gt;
+QUEUE_AGING_MINUTES=30</code></pre>
+        </section>
+
+        <!-- ===== Links to the other pages ===== -->
+        <p class="back-link"><a href="index.html">&larr; Back to resume</a> &nbsp;|&nbsp; <a href="yatzy.html">See the Yatzy Game &rarr;</a></p>
+    </main>
+
+    <!-- ===== Site footer (same on every page) ===== -->
+    <footer class="site-footer">
+        <p>&copy; 2026 Danica Green &middot; <a href="mailto:danica@casagreenfield.ca">danica@casagreenfield.ca</a></p>
+        <p>References available upon request.</p>
+    </footer>
+
+</body>
+</html>
